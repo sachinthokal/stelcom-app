@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  telecom-db:
+    image: postgres:15-alpine
+    container_name: telecom-db
+    environment:
+      POSTGRES_DB: stelcom_db
+      POSTGRES_USER: stelcom_admin
+      POSTGRES_PASSWORD: StelcomSecurePass2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stelcom_admin -d stelcom_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+    networks:
+      - stelcom-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: stelcom-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://telecom-db:5432/stelcom_db
+      DB_DRIVER: org.postgresql.Driver
+      DB_USER: stelcom_admin
+      DB_PASSWORD: StelcomSecurePass2026
+      GATEWAY_API_KEY: stelcom-secret-key-9988
+    depends_on:
+      telecom-db:
+        condition: service_healthy
+    networks:
+      - stelcom-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: stelcom-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - stelcom-network
+
+networks:
+  stelcom-network:
+    driver: bridge
+
+volumes:
+  pgdata:

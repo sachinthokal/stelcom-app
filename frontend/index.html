@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STelcoM - Enterprise Telecom Operations Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        pre code { font-family: 'Fira Code', 'Courier New', monospace; }
+        pre::-webkit-scrollbar { width: 4px; height: 4px; }
+        pre::-webkit-scrollbar-track { background: #020617; }
+        pre::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen flex flex-col font-sans selection:bg-indigo-500 selection:text-white overflow-x-hidden lg:overflow-hidden">
+
+    <!-- Top Navigation Header -->
+    <header class="border-b border-slate-800/80 glass-panel h-14 shrink-0 flex items-center px-4 sm:px-6">
+        <div class="max-w-7xl w-full mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center font-bold text-sm shadow-md shadow-indigo-500/20">ST</div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-base leading-tight tracking-tight">STelcoM Operations Hub</h1>
+                    <p class="text-[10px] text-slate-400">Enterprise Subscriber &amp; Recharge Gateway</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span id="gatewayPill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+                    Kong Gateway: Active
+                </span>
+                <span id="latencyMetric" class="text-[11px] font-mono text-slate-400 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded">Latency: -- ms</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content (One-Screen Responsive Layout) -->
+    <main class="max-w-7xl w-full mx-auto p-3 sm:p-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 overflow-y-auto lg:overflow-hidden min-h-0">
+        
+        <!-- Left Side: Controls, Fault Simulator & Audit Table -->
+        <section class="lg:col-span-5 flex flex-col space-y-3 min-h-0">
+            
+            <!-- Subscriber Action Form -->
+            <div class="glass-panel p-4 rounded-xl shadow-xl flex-1 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-sm font-semibold text-slate-200 mb-2.5 flex items-center justify-between">
+                        <span>Subscriber Actions</span>
+                        <span class="text-[10px] font-mono text-indigo-400">SOAP/XML Engine</span>
+                    </h2>
+                    
+                    <form id="rechargeForm" class="space-y-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-300 mb-1">Subscriber Mobile (MSISDN)</label>
+                            <input type="text" id="mobileNumber" value="9876543210" required 
+                                   class="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs font-mono text-indigo-300 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-300 mb-1">Select Recharge Plan</label>
+                            <select id="planSelector" class="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                <option value="299" data-name="UNLTD_28D_1.5GB">₹299 - 1.5GB/Day + Unlimited Calls (28 Days)</option>
+                                <option value="666" data-name="UNLTD_84D_1.5GB">₹666 - 1.5GB/Day + Unlimited Calls (84 Days)</option>
+                                <option value="2999" data-name="ANNUAL_365D_2GB">₹2999 - 2.0GB/Day + OTT Pack (365 Days)</option>
+                                <option value="50" data-name="TALKTIME_TOPUP">₹50 - Talktime Topup</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-300 mb-1">Gateway Auth Key</label>
+                            <input type="text" id="apiKey" value="stelcom-secret-key-9988" 
+                                   class="w-full bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-1.5 text-[11px] font-mono text-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        </div>
+
+                        <div class="pt-1 flex gap-2">
+                            <button type="submit" class="flex-1 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-medium py-2 rounded-lg text-xs transition shadow-md shadow-indigo-600/30 active:scale-[0.98]">
+                                ⚡ Execute Recharge
+                            </button>
+                            <button type="button" onclick="executeBalanceCheck()" class="px-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium py-2 rounded-lg text-xs border border-slate-700 transition active:scale-[0.98]">
+                                💳 Balance
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Fault Injection Playground -->
+                <div class="pt-3 border-t border-slate-800/80 mt-2">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">⚡ Chaos &amp; Fault Simulator</span>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" onclick="injectFault('AUTH')" class="px-2 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded text-[10px] font-mono transition">
+                            Fail: 100 Auth
+                        </button>
+                        <button type="button" onclick="injectFault('DATA')" class="px-2 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded text-[10px] font-mono transition">
+                            Fail: 300 Data
+                        </button>
+                        <button type="button" onclick="injectFault('SCHEMA')" class="px-2 py-1 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded text-[10px] font-mono transition">
+                            Fail: 400 Schema
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transaction Audit Trail -->
+            <div class="glass-panel p-3 rounded-xl shrink-0 max-h-36 flex flex-col">
+                <div class="flex items-center justify-between mb-1.5 pb-1 border-b border-slate-800">
+                    <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Transaction Audit Log</h3>
+                    <button onclick="clearAuditLog()" class="text-[9px] text-slate-500 hover:text-slate-300">Clear</button>
+                </div>
+                <div class="overflow-y-auto flex-1 pr-1 space-y-1" id="auditList">
+                    <div class="text-[10px] text-slate-500 text-center py-2">No transactions recorded yet.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Side: Dynamic Summary Card & XML Inspectors -->
+        <section class="lg:col-span-7 flex flex-col space-y-3 min-h-0">
+            
+            <!-- Dynamic Response Summary Card -->
+            <div class="glass-panel p-3.5 rounded-xl border border-indigo-500/20 shadow-xl shrink-0">
+                <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
+                    <div class="flex items-center space-x-2.5">
+                        <div id="cardStatusIcon" class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center text-slate-400 font-bold text-xs">
+                            ⏳
+                        </div>
+                        <div>
+                            <h3 id="cardStatusTitle" class="text-xs font-semibold text-slate-200">Awaiting Transaction</h3>
+                            <p id="cardConvId" class="text-[10px] font-mono text-slate-400">conv-id: --</p>
+                        </div>
+                    </div>
+                    <span id="statusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Status: Idle</span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] mb-2">
+                    <div class="bg-slate-900/80 border border-slate-800 p-2 rounded-lg">
+                        <span class="text-slate-400 text-[10px] block">Txn Ref</span>
+                        <span id="cardTxnRef" class="font-mono text-indigo-300 font-semibold truncate block">--</span>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 p-2 rounded-lg">
+                        <span class="text-slate-400 text-[10px] block">MSISDN</span>
+                        <span id="cardMsisdn" class="font-mono text-slate-200 font-semibold block">--</span>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 p-2 rounded-lg">
+                        <span class="text-slate-400 text-[10px] block">Plan / Service</span>
+                        <span id="cardPlan" class="font-mono text-cyan-400 font-semibold truncate block">--</span>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 p-2 rounded-lg">
+                        <span class="text-slate-400 text-[10px] block">Amount / Bal</span>
+                        <span id="cardAmount" class="font-mono text-emerald-400 font-semibold block">--</span>
+                    </div>
+                </div>
+
+                <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 flex items-start space-x-2 text-[11px] font-mono text-slate-300">
+                    <span class="text-indigo-400 font-bold">ℹ️</span>
+                    <span id="cardMessage" class="truncate">Submit form or check balance to trigger live XML transaction.</span>
+                </div>
+            </div>
+
+            <!-- Outgoing XML Request (With Copy & Download) -->
+            <div class="glass-panel p-3 rounded-xl flex-1 flex flex-col min-h-0">
+                <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-800/80 shrink-0">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Outgoing XML Request</span>
+                        <span id="reqConvId" class="text-[10px] font-mono text-indigo-400 bg-indigo-500/10 px-1.5 py-0.2 rounded">conv-id: pending</span>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <button onclick="copyToClipboard('xmlRequestViewer', this)" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] font-mono flex items-center gap-1 border border-slate-700 transition">
+                            📋 <span>Copy</span>
+                        </button>
+                        <button onclick="downloadXml('xmlRequestViewer', 'recharge-request.xml')" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] font-mono flex items-center gap-1 border border-slate-700 transition">
+                            ⬇️ <span>XML</span>
+                        </button>
+                    </div>
+                </div>
+                <pre class="flex-1 bg-slate-950 p-2.5 rounded-lg text-[11px] text-emerald-400 overflow-auto border border-slate-800/80 leading-tight"><code id="xmlRequestViewer">&lt;!-- Outgoing XML Request payload --&gt;</code></pre>
+            </div>
+
+            <!-- Incoming XML Response (With Copy & Download) -->
+            <div class="glass-panel p-3 rounded-xl flex-1 flex flex-col min-h-0">
+                <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-slate-800/80 shrink-0">
+                    <span class="text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Incoming XML Response</span>
+                    <div class="flex items-center space-x-1.5">
+                        <button onclick="copyToClipboard('xmlResponseViewer', this)" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] font-mono flex items-center gap-1 border border-slate-700 transition">
+                            📋 <span>Copy</span>
+                        </button>
+                        <button onclick="downloadXml('xmlResponseViewer', 'recharge-response.xml')" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-[10px] font-mono flex items-center gap-1 border border-slate-700 transition">
+                            ⬇️ <span>XML</span>
+                        </button>
+                    </div>
+                </div>
+                <pre class="flex-1 bg-slate-950 p-2.5 rounded-lg text-[11px] text-cyan-300 overflow-auto border border-slate-800/80 leading-tight"><code id="xmlResponseViewer">&lt;!-- XML Response will appear here --&gt;</code></pre>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        let auditHistory = [];
+
+        function generateConvId() {
+            const now = new Date();
+            const dateStr = now.toISOString().slice(0,10).replace(/-/g,"");
+            const timeStr = now.toTimeString().slice(0,8).replace(/:/g,"");
+            const rand = Math.random().toString(36).substring(2, 5).toUpperCase();
+            return `CONV-${dateStr}-${timeStr}-${rand}`;
+        }
+
+        function copyToClipboard(elementId, btn) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const original = btn.innerHTML;
+                btn.innerHTML = '✅ <span>Copied!</span>';
+                setTimeout(() => { btn.innerHTML = original; }, 1200);
+            });
+        }
+
+        function downloadXml(elementId, filename) {
+            const text = document.getElementById(elementId).textContent;
+            const blob = new Blob([text], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function addAuditRecord(convId, status, code) {
+            auditHistory.unshift({ convId, status, code, time: new Date().toLocaleTimeString() });
+            const list = document.getElementById('auditList');
+            list.innerHTML = auditHistory.map(item => {
+                const isSuccess = item.status === 'SUCCESS';
+                const badgeColor = isSuccess ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : 'text-rose-400 bg-rose-500/10 border-rose-500/20';
+                return `
+                    <div class="flex items-center justify-between p-1.5 rounded bg-slate-900/90 border border-slate-800/80 text-[10px] font-mono">
+                        <span class="text-slate-300 truncate max-w-[140px]">${item.convId}</span>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-slate-500">${item.time}</span>
+                            <span class="px-1.5 py-0.2 rounded border ${badgeColor}">${item.code}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function clearAuditLog() {
+            auditHistory = [];
+            document.getElementById('auditList').innerHTML = '<div class="text-[10px] text-slate-500 text-center py-2">No transactions recorded yet.</div>';
+        }
+
+        function injectFault(type) {
+            if (type === 'AUTH') {
+                const oldKey = document.getElementById('apiKey').value;
+                document.getElementById('apiKey').value = 'invalid-fake-key';
+                document.getElementById('rechargeForm').requestSubmit();
+                setTimeout(() => document.getElementById('apiKey').value = oldKey, 1500);
+            } else if (type === 'DATA') {
+                const oldMobile = document.getElementById('mobileNumber').value;
+                document.getElementById('mobileNumber').value = '12345';
+                document.getElementById('rechargeForm').requestSubmit();
+                setTimeout(() => document.getElementById('mobileNumber').value = oldMobile, 1500);
+            } else if (type === 'SCHEMA') {
+                const brokenXml = `<?xml version="1.0" encoding="UTF-8"?><soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><BrokenPayload></BrokenPayload></soapenv:Body></soapenv:Envelope>`;
+                triggerCustomPayload(brokenXml, null, 'UNKNOWN', '0', 'SCHEMA_FAULT', getApiEndpoint('/api/telecom/recharge'));
+            }
+        }
+
+        // ⭐ Fix for Localhost vs Production Ingress ⭐
+        function getApiEndpoint(path) {
+            const host = window.location.hostname;
+            const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
+            // जर ॲप localhost वर कोणत्याही पोर्टवर चालत असेल तर थेट Spring Boot port 8080 ला कॉल करा
+            if (isLocal && window.location.port !== '8080') {
+                return 'http://localhost:8080' + path;
+            }
+            // K8s / Prod / Nginx Ingress साठी relative path
+            return path;
+        }
+
+        async function executeBalanceCheck() {
+            const convId = generateConvId();
+            const mobile = document.getElementById('mobileNumber').value;
+            const apiKey = document.getElementById('apiKey').value;
+
+            const xmlPayload = `<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tel="http://stelcom.local/telecom">
+    <soapenv:Header>
+        <tel:ConversationId>${convId}</tel:ConversationId>
+        <tel:Timestamp>${new Date().toISOString()}</tel:Timestamp>
+        <tel:ApiKey>${apiKey}</tel:ApiKey>
+    </soapenv:Header>
+    <soapenv:Body>
+        <tel:BalanceQueryRequest>
+            <tel:SubscriberMsisdn>${mobile}</tel:SubscriberMsisdn>
+        </tel:BalanceQueryRequest>
+    </soapenv:Body>
+</soapenv:Envelope>`;
+
+            triggerCustomPayload(xmlPayload, convId, mobile, '142.50', 'BALANCE_CHECK', getApiEndpoint('/api/telecom/balance'));
+        }
+
+        function updateBadgeAndCard(code, xmlDoc, resText, convId, msisdn, amount, planName, isBalanceFlow) {
+            const badge = document.getElementById('statusBadge');
+            const cardIcon = document.getElementById('cardStatusIcon');
+            const cardTitle = document.getElementById('cardStatusTitle');
+            const cardConv = document.getElementById('cardConvId');
+            const cardTxn = document.getElementById('cardTxnRef');
+            const cardPhone = document.getElementById('cardMsisdn');
+            const cardPlanEl = document.getElementById('cardPlan');
+            const cardAmt = document.getElementById('cardAmount');
+            const cardMsg = document.getElementById('cardMessage');
+
+            cardConv.textContent = `conv-id: ${convId}`;
+            cardPhone.textContent = msisdn || '--';
+            cardPlanEl.textContent = planName || '--';
+            cardAmt.textContent = amount ? `₹${amount}` : '--';
+
+            if (code === 'SUCCESS' || code === 200) {
+                badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                badge.textContent = 'SUCCESS (200 OK)';
+
+                cardIcon.className = 'w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-xs';
+                cardIcon.textContent = '✓';
+
+                if (isBalanceFlow) {
+                    cardTitle.textContent = 'Subscriber Balance Active';
+                    cardTitle.className = 'text-xs font-semibold text-emerald-400';
+                    cardTxn.textContent = 'BAL-QUERY';
+                    const talktime = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "TalktimeBalance")[0]?.textContent : '142.50';
+                    const msg = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "Message")[0]?.textContent : 'Plan active.';
+                    cardAmt.textContent = `₹${talktime}`;
+                    cardMsg.textContent = msg;
+                } else {
+                    cardTitle.textContent = 'Recharge Pack Activated';
+                    cardTitle.className = 'text-xs font-semibold text-emerald-400';
+                    const ref = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "TransactionRef")[0]?.textContent : 'TXN-' + Date.now();
+                    const msg = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "Message")[0]?.textContent : 'Pack activated successfully.';
+                    cardTxn.textContent = ref || 'TXN-SUCCESS';
+                    cardMsg.textContent = msg;
+                }
+
+                addAuditRecord(convId, 'SUCCESS', '200');
+            } else {
+                let badgeClass = 'bg-rose-500/20 text-rose-400 border-rose-500/30';
+                let errTitle = `Failed (Code ${code})`;
+
+                if (code === '100') {
+                    badgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+                    errTitle = '100 : Auth Error';
+                } else if (code === '300') {
+                    badgeClass = 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30';
+                    errTitle = '300 : Data Error';
+                } else if (code === '400') {
+                    badgeClass = 'bg-purple-500/20 text-purple-400 border-purple-500/30';
+                    errTitle = '400 : Schema Error';
+                } else if (code === '200') {
+                    badgeClass = 'bg-rose-500/20 text-rose-400 border-rose-500/30';
+                    errTitle = '200 : Service Unavailable';
+                }
+
+                badge.className = `text-[10px] font-mono px-2 py-0.5 rounded-full border ${badgeClass}`;
+                badge.textContent = `ERR: ${code}`;
+
+                cardIcon.className = `w-7 h-7 rounded-lg border flex items-center justify-center font-bold text-xs ${badgeClass}`;
+                cardIcon.textContent = '✕';
+                cardTitle.textContent = errTitle;
+                cardTitle.className = 'text-xs font-semibold text-rose-400';
+
+                const errMsg = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "ErrorMessage")[0]?.textContent : (resText || 'Network / Server Error');
+                cardTxn.textContent = 'FAILED';
+                cardMsg.textContent = errMsg;
+                addAuditRecord(convId, 'FAILED', code);
+            }
+        }
+
+        async function triggerCustomPayload(xmlPayload, customConvId, mobile, amount, planName, targetUrl) {
+            const endpoint = targetUrl || getApiEndpoint('/api/telecom/recharge');
+            const isBalanceFlow = endpoint.includes('/balance');
+            const convId = customConvId || generateConvId();
+            const apiKey = document.getElementById('apiKey').value;
+
+            document.getElementById('reqConvId').textContent = `conv-id: ${convId}`;
+            document.getElementById('xmlRequestViewer').textContent = xmlPayload;
+            document.getElementById('xmlResponseViewer').textContent = '<!-- Awaiting Response via Gateway... -->';
+
+            const startTime = performance.now();
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/xml',
+                        'X-Conversation-ID': convId,
+                        'X-API-Key': apiKey
+                    },
+                    body: xmlPayload
+                });
+
+                const latency = Math.round(performance.now() - startTime);
+                document.getElementById('latencyMetric').textContent = `Latency: ${latency} ms`;
+
+                const resText = await response.text();
+                document.getElementById('xmlResponseViewer').textContent = resText;
+
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(resText, "application/xml");
+
+                if (resText.includes('<tel:Status>SUCCESS</tel:Status>')) {
+                    updateBadgeAndCard('SUCCESS', xmlDoc, resText, convId, mobile, amount, planName, isBalanceFlow);
+                } else {
+                    const match = resText.match(/<tel:ErrorCode>(\d+)<\/tel:ErrorCode>/);
+                    const code = match ? match[1] : response.status;
+                    updateBadgeAndCard(code, xmlDoc, resText, convId, mobile, amount, planName, isBalanceFlow);
+                }
+            } catch (err) {
+                const latency = Math.round(performance.now() - startTime);
+                document.getElementById('latencyMetric').textContent = `Latency: ${latency} ms`;
+                document.getElementById('xmlResponseViewer').textContent = `<Error>${err.message}</Error>`;
+                updateBadgeAndCard('200', null, err.message, convId, mobile, amount, planName, isBalanceFlow);
+            }
+        }
+
+        document.getElementById('rechargeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const convId = generateConvId();
+            const mobile = document.getElementById('mobileNumber').value;
+            const amount = document.getElementById('planSelector').value;
+            const planName = document.getElementById('planSelector').selectedOptions[0].dataset.name;
+            const apiKey = document.getElementById('apiKey').value;
+
+            const xmlPayload = `<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tel="http://stelcom.local/telecom">
+    <soapenv:Header>
+        <tel:ConversationId>${convId}</tel:ConversationId>
+        <tel:Timestamp>${new Date().toISOString()}</tel:Timestamp>
+        <tel:ApiKey>${apiKey}</tel:ApiKey>
+    </soapenv:Header>
+    <soapenv:Body>
+        <tel:RechargeRequest>
+            <tel:SubscriberMsisdn>${mobile}</tel:SubscriberMsisdn>
+            <tel:PlanId>${planName}</tel:PlanId>
+            <tel:Amount currency="INR">${parseFloat(amount).toFixed(2)}</tel:Amount>
+        </tel:RechargeRequest>
+    </soapenv:Body>
+</soapenv:Envelope>`;
+
+            triggerCustomPayload(xmlPayload, convId, mobile, amount, planName, getApiEndpoint('/api/telecom/recharge'));
+        });
+    </script>
+</body>
+</html>
