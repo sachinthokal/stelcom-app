@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>STelcoM - Enterprise Telecom Operations Hub</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16x16.png">
+    <link rel="manifest" href="./assets/site.webmanifest">
     <style>
         .glass-panel {
             background: rgba(15, 23, 42, 0.85);
@@ -270,15 +274,7 @@
             }
         }
 
-        // ⭐ Fix for Localhost vs Production Ingress ⭐
         function getApiEndpoint(path) {
-            const host = window.location.hostname;
-            const isLocal = host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:';
-            // जर ॲप localhost वर कोणत्याही पोर्टवर चालत असेल तर थेट Spring Boot port 8080 ला कॉल करा
-            if (isLocal && window.location.port !== '8080') {
-                return 'http://localhost:8080' + path;
-            }
-            // K8s / Prod / Nginx Ingress साठी relative path
             return path;
         }
 

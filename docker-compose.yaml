@@ -47,7 +47,7 @@ services:
       dockerfile: Dockerfile
     container_name: stelcom-frontend
     ports:
-      - "3000:80"
+      - "5000:80"
     depends_on:
       - backend
     networks:
