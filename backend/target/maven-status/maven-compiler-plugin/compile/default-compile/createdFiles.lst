@@ -1,3 +1,5 @@
+com/stelcom/recharge/StelcomServicesController.class
 com/stelcom/recharge/CorsConfig.class
+com/stelcom/recharge/StelcomAdminController.class
 com/stelcom/recharge/TelecomApplication.class
 com/stelcom/recharge/TelecomController.class

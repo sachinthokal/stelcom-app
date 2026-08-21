@@ -1,3 +1,5 @@
-/home/sachinthokal/devops-workspace/projects/stelcom/backend/src/main/java/com/stelcom/recharge/TelecomApplication.java
-/home/sachinthokal/devops-workspace/projects/stelcom/backend/src/main/java/com/stelcom/recharge/CorsConfig.java
-/home/sachinthokal/devops-workspace/projects/stelcom/backend/src/main/java/com/stelcom/recharge/TelecomController.java
+/home/sachinthokal/devops-workspace/projects/stelcom-app/backend/src/main/java/com/stelcom/recharge/TelecomApplication.java
+/home/sachinthokal/devops-workspace/projects/stelcom-app/backend/src/main/java/com/stelcom/recharge/TelecomController.java
+/home/sachinthokal/devops-workspace/projects/stelcom-app/backend/src/main/java/com/stelcom/recharge/StelcomAdminController.java
+/home/sachinthokal/devops-workspace/projects/stelcom-app/backend/src/main/java/com/stelcom/recharge/StelcomServicesController.java
+/home/sachinthokal/devops-workspace/projects/stelcom-app/backend/src/main/java/com/stelcom/recharge/CorsConfig.java
