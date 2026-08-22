@@ -42,7 +42,7 @@ public class StelcomAdminController {
     @GetMapping("/subscribers")
     public ResponseEntity<?> getAllSubscribers() {
         if (jdbcTemplate == null) return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", "DB not available"));
-        String sql = "SELECT id, msisdn, subscriber_name, balance, daily_data, active_plan, plan_validity FROM subscribers";
+        String sql = "SELECT id, msisdn, subscriber_name, balance, daily_data, active_plan FROM subscribers ORDER BY msisdn ASC";
         return ResponseEntity.ok(jdbcTemplate.queryForList(sql));
     }
 
@@ -72,6 +72,43 @@ public class StelcomAdminController {
             String sql = "INSERT INTO subscribers (msisdn, subscriber_name, balance, daily_data, active_plan) VALUES (?, ?, ?, ?, ?)";
             jdbcTemplate.update(sql, msisdn, name, balance, data, plan);
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "Subscriber created", "msisdn", msisdn));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // 5. Update Existing Subscriber (PUT /api/admin/subscribers/{msisdn})
+    @PutMapping("/subscribers/{msisdn}")
+    public ResponseEntity<?> updateSubscriber(@PathVariable String msisdn, @RequestBody Map<String, Object> req) {
+        if (jdbcTemplate == null) return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", "DB not available"));
+        String name = (String) req.get("subscriber_name");
+        Double balance = req.get("balance") != null ? Double.valueOf(req.get("balance").toString()) : 0.0;
+        String data = (String) req.getOrDefault("daily_data", "1.5 GB / 1.5 GB");
+        String plan = (String) req.getOrDefault("active_plan", "UNLTD_28D_1.5GB");
+
+        try {
+            String sql = "UPDATE subscribers SET subscriber_name = ?, balance = ?, daily_data = ?, active_plan = ? WHERE msisdn = ?";
+            int rows = jdbcTemplate.update(sql, name, balance, data, plan, msisdn);
+            if (rows > 0) {
+                return ResponseEntity.ok(Map.of("message", "Subscriber updated successfully", "msisdn", msisdn));
+            }
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Subscriber not found"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // 6. Delete Subscriber (DELETE /api/admin/subscribers/{msisdn})
+    @DeleteMapping("/subscribers/{msisdn}")
+    public ResponseEntity<?> deleteSubscriber(@PathVariable String msisdn) {
+        if (jdbcTemplate == null) return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("error", "DB not available"));
+        try {
+            String sql = "DELETE FROM subscribers WHERE msisdn = ?";
+            int rows = jdbcTemplate.update(sql, msisdn);
+            if (rows > 0) {
+                return ResponseEntity.ok(Map.of("message", "Subscriber deleted successfully", "msisdn", msisdn));
+            }
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Subscriber not found"));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
