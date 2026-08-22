@@ -3,307 +3,363 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>STelcoM - Enterprise Operations Hub</title>
+    <title>STelcoM - 5G Unified Operations Platform</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
         .glass-panel {
-            background: rgba(15, 23, 42, 0.75);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(13, 18, 30, 0.78);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        pre code { font-family: 'Fira Code', 'Courier New', monospace; }
-        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        .glow-indigo { box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.35); }
+        .glow-emerald { box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.35); }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: #020617; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen flex font-sans selection:bg-indigo-500 selection:text-white overflow-hidden">
+<body class="bg-[#060913] text-slate-100 h-screen flex selection:bg-indigo-500 selection:text-white overflow-hidden antialiased">
 
-    <!-- Left Sidebar -->
+    <!-- Left Navigation Sidebar -->
     <aside class="w-64 border-r border-slate-800/80 glass-panel flex flex-col shrink-0 z-20">
-        <div class="h-14 flex items-center px-4 border-b border-slate-800/80 gap-3">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center font-black text-sm shadow-lg shadow-indigo-500/20">ST</div>
+        <!-- Logo & Brand Header -->
+        <div class="h-16 flex items-center px-4 border-b border-slate-800/80 gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-violet-500 flex items-center justify-center font-black text-white text-base shadow-lg shadow-indigo-600/30">
+                5G
+            </div>
             <div>
-                <h1 class="font-bold text-sm leading-tight text-slate-100">STelcoM Hub</h1>
-                <span class="text-[10px] text-slate-400 font-mono">5G Core Gateway</span>
+                <h1 class="font-extrabold text-sm tracking-tight text-white flex items-center gap-1.5">
+                    STelcoM Core
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                </h1>
+                <span class="text-[10px] text-slate-400 font-mono tracking-wider uppercase">Engine &amp; Gateway v6</span>
             </div>
         </div>
 
+        <!-- Navigation Tabs -->
         <div class="flex-1 overflow-y-auto p-3 space-y-4">
             <div class="space-y-1">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-2">Navigation</span>
-                <button onclick="switchTab('xml')" id="navXmlBtn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition">
-                    <span>📡</span> Gateway Inspector
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">Console Control</span>
+                <button onclick="switchTab('gateway')" id="navGatewayBtn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition shadow-sm">
+                    <span>📡</span> Gateway Simulator
                 </button>
                 <button onclick="switchTab('subscribers')" id="navSubBtn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition">
                     <span>👥</span> Subscriber Directory
                 </button>
+                <button onclick="switchTab('plans')" id="navPlansBtn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition">
+                    <span>📑</span> Tariff Catalog (API)
+                </button>
+                <button onclick="switchTab('txns')" id="navTxnsBtn" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition">
+                    <span>💳</span> Transaction Audits
+                </button>
             </div>
 
-            <div class="space-y-1.5 pt-2 border-t border-slate-800/70">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-2">Sim Diagnostics</span>
+            <!-- Real-time SIM Diagnostics Section -->
+            <div class="space-y-2 pt-3 border-t border-slate-800/80">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">5G Core Network Tools</span>
                 <div class="grid grid-cols-1 gap-1.5">
-                    <button type="button" onclick="lookupSimProfile()" class="w-full flex items-center justify-between px-3 py-1.5 bg-slate-900 hover:bg-slate-800/80 text-indigo-300 border border-slate-800 rounded-md text-[11px] font-mono transition">
-                        <span>🔍 HLR Profile</span>
-                        <span class="text-[9px] text-slate-500">GET</span>
+                    <button type="button" onclick="lookupSimProfile()" class="w-full flex items-center justify-between px-3 py-2 bg-slate-900/90 hover:bg-slate-800/90 text-indigo-300 border border-slate-800 rounded-lg text-xs font-mono transition">
+                        <span>🔍 HLR/SIM Profile</span>
+                        <span class="text-[9px] px-1 rounded bg-indigo-950 text-indigo-400 border border-indigo-800/60">GET</span>
                     </button>
-                    <button type="button" onclick="simulateDataUsage()" class="w-full flex items-center justify-between px-3 py-1.5 bg-slate-900 hover:bg-slate-800/80 text-violet-300 border border-slate-800 rounded-md text-[11px] font-mono transition">
+                    <button type="button" onclick="simulateDataUsage()" class="w-full flex items-center justify-between px-3 py-2 bg-slate-900/90 hover:bg-slate-800/90 text-violet-300 border border-slate-800 rounded-lg text-xs font-mono transition">
                         <span>📉 Consume 500MB</span>
-                        <span class="text-[9px] text-slate-500">POST</span>
+                        <span class="text-[9px] px-1 rounded bg-violet-950 text-violet-400 border border-violet-800/60">POST</span>
                     </button>
                 </div>
             </div>
 
-            <div class="space-y-1.5 pt-2 border-t border-slate-800/70">
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-2">Fault Injections</span>
-                <div class="grid grid-cols-3 gap-1">
-                    <button type="button" onclick="injectFault('AUTH')" class="py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded text-[10px] font-mono text-center">Auth</button>
-                    <button type="button" onclick="injectFault('DATA')" class="py-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded text-[10px] font-mono text-center">Data</button>
-                    <button type="button" onclick="injectFault('SCHEMA')" class="py-1 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded text-[10px] font-mono text-center">Schema</button>
-                </div>
-            </div>
-
-            <div class="space-y-1.5 pt-2 border-t border-slate-800/70">
-                <div class="flex items-center justify-between px-2">
-                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Audit Log</span>
-                    <button onclick="clearAuditLog()" class="text-[9px] text-slate-500 hover:text-slate-300">Clear</button>
-                </div>
-                <div class="max-h-40 overflow-y-auto space-y-1 pr-1" id="auditList">
-                    <div class="text-[10px] text-slate-600 text-center py-2">No logs recorded.</div>
+            <!-- Fault Injections for Chaos Testing -->
+            <div class="space-y-2 pt-3 border-t border-slate-800/80">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2">Chaos Fault Injections</span>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" onclick="injectFault('AUTH')" class="py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-md text-[10px] font-mono font-bold transition text-center">Auth 100</button>
+                    <button type="button" onclick="injectFault('DATA')" class="py-1.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-md text-[10px] font-mono font-bold transition text-center">Data 300</button>
+                    <button type="button" onclick="injectFault('SCHEMA')" class="py-1.5 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-md text-[10px] font-mono font-bold transition text-center">Schema 400</button>
                 </div>
             </div>
         </div>
 
-        <div class="p-3 border-t border-slate-800/80 bg-slate-950/60 flex items-center justify-between">
-            <button onclick="checkHealthPing()" id="healthBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
-                <span id="healthStatusText">DB: Connected</span>
+        <!-- System Health Footer -->
+        <div class="p-3 border-t border-slate-800/80 bg-slate-950/80 flex items-center justify-between">
+            <button onclick="checkHealthPing()" id="healthBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>
+                <span id="healthStatusText">DB: CONNECTED</span>
             </button>
-            <span id="latencyMetric" class="text-[10px] font-mono text-slate-400">0 ms</span>
+            <span id="latencyMetric" class="text-[10px] font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">0 ms</span>
         </div>
     </aside>
 
-    <!-- Main Workspace Area -->
+    <!-- Main Workspace Container -->
     <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
         
-        <!-- Header Ribbon -->
+        <!-- Top Metrics Header -->
         <header class="border-b border-slate-800/80 glass-panel px-6 py-3 shrink-0 flex items-center justify-between">
             <div class="flex items-center gap-6">
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Subscribers</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Subscribers</span>
                     <span id="kpiSubs" class="text-sm font-mono font-bold text-indigo-300">--</span>
                 </div>
                 <div class="h-6 w-[1px] bg-slate-800"></div>
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Total Revenue</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Total Revenue</span>
                     <span id="kpiRev" class="text-sm font-mono font-bold text-emerald-400">--</span>
                 </div>
                 <div class="h-6 w-[1px] bg-slate-800"></div>
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Transactions</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Transactions</span>
                     <span id="kpiTxns" class="text-sm font-mono font-bold text-cyan-300">--</span>
                 </div>
                 <div class="h-6 w-[1px] bg-slate-800"></div>
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-500 block">Active Circle</span>
-                    <span class="text-xs font-mono font-bold text-amber-300">MH &amp; GOA</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Telecom Circle</span>
+                    <span class="text-xs font-mono font-bold text-amber-300">MAHARASHTRA &amp; GOA</span>
                 </div>
             </div>
 
-            <button onclick="refreshAllData()" class="px-2.5 py-1 text-xs bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 rounded-md transition flex items-center gap-1.5">
-                🔄 <span>Sync Data</span>
+            <button onclick="refreshAllData()" class="px-3 py-1.5 text-xs font-semibold bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-200 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+                🔄 <span>Sync Core Metrics</span>
             </button>
         </header>
 
-        <main class="flex-1 p-4 grid grid-cols-12 gap-4 min-h-0 overflow-y-auto">
+        <!-- Dynamic Body Content Views -->
+        <main class="flex-1 p-5 min-h-0 overflow-y-auto">
             
-            <!-- Left Action Panel -->
-            <section class="col-span-12 xl:col-span-4 flex flex-col gap-3 min-h-0">
-                <div class="glass-panel p-4 rounded-xl shadow-lg space-y-3">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <h2 class="text-xs font-semibold text-slate-200">Subscriber Action Deck</h2>
-                        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">SOAP / XML</span>
+            <!-- VIEW 1: GATEWAY SIMULATOR (SOAP / REST) -->
+            <div id="viewGateway" class="grid grid-cols-12 gap-5 min-h-full">
+                <!-- Action Controls Column -->
+                <div class="col-span-12 xl:col-span-4 flex flex-col gap-4">
+                    <div class="glass-panel p-5 rounded-2xl shadow-xl space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">Recharge / Balance Trigger</h2>
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/20">SOAP XML</span>
+                        </div>
+
+                        <form id="rechargeForm" class="space-y-3.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Subscriber MSISDN</label>
+                                <input type="text" id="mobileNumber" value="9876543210" required 
+                                       class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-indigo-300 focus:outline-none focus:border-indigo-500 transition">
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tariff Plan</label>
+                                <select id="planSelector" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 transition">
+                                    <option value="299" data-name="UNLTD_28D_1.5GB">₹299 - 1.5GB/Day (28 Days)</option>
+                                    <option value="719" data-name="UNLTD_84D_2.0GB">₹719 - 2.0GB/Day + True 5G (84 Days)</option>
+                                    <option value="101" data-name="DATA_BOOSTER_10GB">₹101 - 10GB Data Booster</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">X-API-Key (Header)</label>
+                                <input type="text" id="apiKey" value="stelcom-secret-key-9988" 
+                                       class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-[11px] font-mono text-slate-400 focus:outline-none focus:border-indigo-500 transition">
+                            </div>
+
+                            <div class="flex gap-2 pt-2">
+                                <button type="submit" class="flex-1 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-2.5 rounded-lg text-xs transition shadow-lg shadow-indigo-600/30">
+                                    ⚡ Push Recharge
+                                </button>
+                                <button type="button" onclick="executeBalanceCheck()" class="px-4 bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold py-2.5 rounded-lg text-xs border border-slate-700 transition">
+                                    💳 Balance
+                                </button>
+                            </div>
+                        </form>
                     </div>
 
-                    <form id="rechargeForm" class="space-y-3">
-                        <div>
-                            <label class="block text-[11px] font-medium text-slate-400 mb-1">MSISDN Number</label>
-                            <input type="text" id="mobileNumber" value="9876543210" required 
-                                   class="w-full bg-slate-900 border border-slate-700/80 rounded-md px-3 py-1.5 text-xs font-mono text-indigo-300 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                    <!-- Live State Monitor Card -->
+                    <div class="glass-panel p-4 rounded-2xl border border-indigo-500/20 shadow-xl space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+                            <div class="flex items-center space-x-2.5">
+                                <div id="cardStatusIcon" class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 font-bold text-xs">⏳</div>
+                                <div>
+                                    <h3 id="cardStatusTitle" class="text-xs font-bold text-slate-200 leading-none">Standby Mode</h3>
+                                    <span id="cardConvId" class="text-[9px] font-mono text-slate-400 leading-none">conv-id: --</span>
+                                </div>
+                            </div>
+                            <span id="statusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-800">Idle</span>
                         </div>
 
-                        <div>
-                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Select Pack / Tariff</label>
-                            <select id="planSelector" class="w-full bg-slate-900 border border-slate-700/80 rounded-md px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                                <option value="299" data-name="UNLTD_28D_1.5GB">₹299 - 1.5GB/Day (28D)</option>
-                                <option value="719" data-name="UNLTD_84D_2.0GB">₹719 - 2.0GB/Day + 5G (84D)</option>
-                                <option value="101" data-name="DATA_BOOSTER_10GB">₹101 - 10GB Booster</option>
-                                <option value="50" data-name="TALKTIME_TOPUP">₹50 - Talktime Topup</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Gateway Auth Token</label>
-                            <input type="text" id="apiKey" value="stelcom-secret-key-9988" 
-                                   class="w-full bg-slate-900 border border-slate-700/80 rounded-md px-3 py-1.5 text-[11px] font-mono text-slate-400 focus:outline-none focus:ring-1 focus:ring-indigo-500">
-                        </div>
-
-                        <div class="flex gap-2 pt-1">
-                            <button type="submit" class="flex-1 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-medium py-2 rounded-md text-xs transition shadow-md shadow-indigo-600/30">
-                                ⚡ Push Recharge
-                            </button>
-                            <button type="button" onclick="executeBalanceCheck()" class="px-3 bg-slate-900 hover:bg-slate-800 text-slate-200 font-medium py-2 rounded-md text-xs border border-slate-700">
-                                💳 Balance Check
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                <div class="glass-panel p-3.5 rounded-xl border border-indigo-500/20 shadow-lg">
-                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800">
-                        <div class="flex items-center space-x-2">
-                            <div id="cardStatusIcon" class="w-6 h-6 rounded bg-slate-800 flex items-center justify-center text-slate-400 font-bold text-xs">⏳</div>
-                            <div>
-                                <h3 id="cardStatusTitle" class="text-xs font-semibold text-slate-200 leading-none">Awaiting Transaction</h3>
-                                <span id="cardConvId" class="text-[9px] font-mono text-slate-400 leading-none">conv-id: --</span>
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-xl">
+                                <span class="text-slate-400 text-[9px] uppercase font-bold block mb-0.5">Reference No</span>
+                                <span id="cardTxnRef" class="font-mono text-indigo-300 font-semibold truncate block">--</span>
+                            </div>
+                            <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-xl">
+                                <span class="text-slate-400 text-[9px] uppercase font-bold block mb-0.5">Target MSISDN</span>
+                                <span id="cardMsisdn" class="font-mono text-slate-200 font-semibold block">--</span>
+                            </div>
+                            <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-xl">
+                                <span class="text-slate-400 text-[9px] uppercase font-bold block mb-0.5">Active Tariff</span>
+                                <span id="cardPlan" class="font-mono text-cyan-400 font-semibold truncate block">--</span>
+                            </div>
+                            <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-xl">
+                                <span class="text-slate-400 text-[9px] uppercase font-bold block mb-0.5">Account Balance</span>
+                                <span id="cardAmount" class="font-mono text-emerald-400 font-semibold block">--</span>
                             </div>
                         </div>
-                        <span id="statusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Idle</span>
-                    </div>
 
-                    <div class="grid grid-cols-2 gap-2 text-xs mb-2">
-                        <div class="bg-slate-900/80 border border-slate-800 p-2 rounded-md">
-                            <span class="text-slate-400 text-[9px] block">Txn Reference</span>
-                            <span id="cardTxnRef" class="font-mono text-indigo-300 font-semibold truncate block">--</span>
+                        <div class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800/80 flex items-center space-x-2 text-[10px] font-mono text-slate-300">
+                            <span class="text-indigo-400">ℹ️</span>
+                            <span id="cardMessage" class="truncate">Transactions stream logs are synchronized.</span>
                         </div>
-                        <div class="bg-slate-900/80 border border-slate-800 p-2 rounded-md">
-                            <span class="text-slate-400 text-[9px] block">MSISDN</span>
-                            <span id="cardMsisdn" class="font-mono text-slate-200 font-semibold block">--</span>
-                        </div>
-                        <div class="bg-slate-900/80 border border-slate-800 p-2 rounded-md">
-                            <span class="text-slate-400 text-[9px] block">Service / Plan</span>
-                            <span id="cardPlan" class="font-mono text-cyan-400 font-semibold truncate block">--</span>
-                        </div>
-                        <div class="bg-slate-900/80 border border-slate-800 p-2 rounded-md">
-                            <span class="text-slate-400 text-[9px] block">Amount / Bal</span>
-                            <span id="cardAmount" class="font-mono text-emerald-400 font-semibold block">--</span>
-                        </div>
-                    </div>
-
-                    <div class="p-2 rounded bg-slate-900/90 border border-slate-800 flex items-center space-x-2 text-[10px] font-mono text-slate-300">
-                        <span class="text-indigo-400">ℹ️</span>
-                        <span id="cardMessage" class="truncate">Live XML/JSON transaction updates will reflect here.</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Right Workspace Section -->
-            <section class="col-span-12 xl:col-span-8 flex flex-col min-h-0">
-                
-                <!-- XML Inspector View -->
-                <div id="xmlInspectorView" class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-3 min-h-0">
-                    <div class="glass-panel p-3 rounded-xl flex flex-col min-h-[300px]">
-                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800 shrink-0">
-                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Outgoing Request</span>
-                            <button onclick="copyToClipboard('xmlRequestViewer', this)" class="px-2 py-0.5 bg-slate-800 text-[10px] font-mono rounded text-slate-300 border border-slate-700 hover:bg-slate-700">Copy</button>
-                        </div>
-                        <pre class="flex-1 bg-slate-950 p-3 rounded-lg text-xs text-emerald-400 overflow-auto border border-slate-800/80 leading-relaxed"><code id="xmlRequestViewer">&lt;!-- Request Payload --&gt;</code></pre>
-                    </div>
-
-                    <div class="glass-panel p-3 rounded-xl flex flex-col min-h-[300px]">
-                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800 shrink-0">
-                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Incoming Gateway Response</span>
-                            <button onclick="copyToClipboard('xmlResponseViewer', this)" class="px-2 py-0.5 bg-slate-800 text-[10px] font-mono rounded text-slate-300 border border-slate-700 hover:bg-slate-700">Copy</button>
-                        </div>
-                        <pre class="flex-1 bg-slate-950 p-3 rounded-lg text-xs text-cyan-300 overflow-auto border border-slate-800/80 leading-relaxed"><code id="xmlResponseViewer">&lt;!-- Gateway Response --&gt;</code></pre>
                     </div>
                 </div>
 
-                <!-- Subscribers Table & CRUD View -->
-                <div id="subscribersTableView" class="hidden glass-panel p-4 rounded-xl flex-1 flex flex-col min-h-0 overflow-hidden">
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-                        <div>
-                            <h2 class="text-xs font-semibold text-slate-200">Active Subscribers Database</h2>
-                            <span class="text-[10px] text-slate-400">Manage real-time DB subscribers</span>
+                <!-- Inspector Stream Column -->
+                <div class="col-span-12 xl:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="glass-panel p-4 rounded-2xl flex flex-col min-h-[350px]">
+                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80 shrink-0">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Outgoing XML Request</span>
+                            <button onclick="copyToClipboard('xmlRequestViewer', this)" class="px-2.5 py-1 bg-slate-900 text-[10px] font-mono rounded-md text-slate-300 border border-slate-800 hover:bg-slate-800 transition">Copy</button>
                         </div>
-                        <button onclick="openSubscriberModal('ADD')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md text-xs font-medium transition shadow-md shadow-indigo-600/30 flex items-center gap-1.5">
-                            <span>➕</span> Add New Subscriber
-                        </button>
+                        <pre class="flex-1 bg-slate-950/90 p-3.5 rounded-xl text-xs text-emerald-400 overflow-auto border border-slate-800/80 leading-relaxed"><code id="xmlRequestViewer">&lt;!-- XML Request Payload --&gt;</code></pre>
                     </div>
 
-                    <div class="overflow-x-auto flex-1 mt-3">
-                        <table class="w-full text-left text-xs font-mono">
-                            <thead class="bg-slate-900 text-slate-400 border-b border-slate-800">
-                                <tr>
-                                    <th class="p-2.5">MSISDN</th>
-                                    <th class="p-2.5">Name</th>
-                                    <th class="p-2.5">Balance</th>
-                                    <th class="p-2.5">Daily Quota</th>
-                                    <th class="p-2.5">Plan</th>
-                                    <th class="p-2.5 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="subscriberRows" class="divide-y divide-slate-800/60 text-slate-300">
-                                <tr><td colspan="6" class="p-4 text-center text-slate-500">Loading directory data...</td></tr>
-                            </tbody>
-                        </table>
+                    <div class="glass-panel p-4 rounded-2xl flex flex-col min-h-[350px]">
+                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800/80 shrink-0">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Incoming XML / JSON Response</span>
+                            <button onclick="copyToClipboard('xmlResponseViewer', this)" class="px-2.5 py-1 bg-slate-900 text-[10px] font-mono rounded-md text-slate-300 border border-slate-800 hover:bg-slate-800 transition">Copy</button>
+                        </div>
+                        <pre class="flex-1 bg-slate-950/90 p-3.5 rounded-xl text-xs text-cyan-300 overflow-auto border border-slate-800/80 leading-relaxed"><code id="xmlResponseViewer">&lt;!-- Gateway Response Payload --&gt;</code></pre>
                     </div>
                 </div>
+            </div>
 
-            </section>
+            <!-- VIEW 2: SUBSCRIBERS DIRECTORY (CRUD) -->
+            <div id="viewSubscribers" class="hidden glass-panel p-5 rounded-2xl flex flex-col h-full overflow-hidden">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-100">Subscriber Management Table</h2>
+                        <span class="text-xs text-slate-400">PostgreSQL Live Data Store</span>
+                    </div>
+                    <button onclick="openSubscriberModal('ADD')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition shadow-lg shadow-indigo-600/30 flex items-center gap-2">
+                        <span>➕</span> Add New Subscriber
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto flex-1 mt-4">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-slate-950/80 text-slate-400 border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">MSISDN</th>
+                                <th class="p-3">Subscriber Name</th>
+                                <th class="p-3">Balance</th>
+                                <th class="p-3">Data Quota</th>
+                                <th class="p-3">Active Plan</th>
+                                <th class="p-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subscriberRows" class="divide-y divide-slate-800/60 text-slate-300">
+                            <tr><td colspan="6" class="p-4 text-center text-slate-400">Loading subscriber directory...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 3: TARIFF PLANS CATALOG -->
+            <div id="viewPlans" class="hidden glass-panel p-5 rounded-2xl flex flex-col h-full overflow-hidden">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-100">Configured 5G Tariff Plans</h2>
+                        <span class="text-xs text-slate-400">Active Plans (/api/services/plans)</span>
+                    </div>
+                    <button onclick="fetchTariffPlans()" class="px-3 py-1.5 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-200 rounded-lg text-xs font-semibold">Refresh Catalog</button>
+                </div>
+
+                <div id="plansGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-5 overflow-y-auto">
+                    <!-- Dynamic Plan Cards Generated by JS -->
+                </div>
+            </div>
+
+            <!-- VIEW 4: TRANSACTION AUDIT LOGS -->
+            <div id="viewTxns" class="hidden glass-panel p-5 rounded-2xl flex flex-col h-full overflow-hidden">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-100">Live Transaction Audit Trail</h2>
+                        <span class="text-xs text-slate-400">Audited via PostgreSQL (/api/admin/transactions)</span>
+                    </div>
+                    <button onclick="fetchTransactions()" class="px-3 py-1.5 bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-200 rounded-lg text-xs font-semibold">Fetch Latest 50</button>
+                </div>
+
+                <div class="overflow-x-auto flex-1 mt-4">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-slate-950/80 text-slate-400 border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">Txn Ref</th>
+                                <th class="p-3">Conversation ID</th>
+                                <th class="p-3">MSISDN</th>
+                                <th class="p-3">Plan</th>
+                                <th class="p-3">Amount</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3">Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionRows" class="divide-y divide-slate-800/60 text-slate-300">
+                            <tr><td colspan="7" class="p-4 text-center text-slate-400">Loading audit records...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </main>
     </div>
 
-    <!-- Add/Edit Subscriber Modal -->
-    <div id="subscriberModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-panel w-full max-w-md p-5 rounded-2xl border border-slate-700 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+    <!-- Add/Edit Subscriber Modal Dialog -->
+    <div id="subscriberModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-md p-6 rounded-2xl border border-slate-700 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h3 id="modalTitle" class="text-sm font-bold text-slate-100">Add New Subscriber</h3>
-                <button onclick="closeSubscriberModal()" class="text-slate-400 hover:text-slate-200 text-base">✕</button>
+                <button onclick="closeSubscriberModal()" class="text-slate-400 hover:text-slate-200">✕</button>
             </div>
 
-            <form id="subscriberForm" class="space-y-3">
+            <form id="subscriberForm" class="space-y-3.5">
                 <input type="hidden" id="modalMode" value="ADD">
                 <div>
-                    <label class="block text-[11px] font-medium text-slate-400 mb-1">MSISDN (Primary Key)</label>
-                    <input type="text" id="modalMsisdn" required class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs font-mono text-indigo-300 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">MSISDN (Primary Key)</label>
+                    <input type="text" id="modalMsisdn" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-mono text-indigo-300 focus:outline-none focus:border-indigo-500">
                 </div>
                 <div>
-                    <label class="block text-[11px] font-medium text-slate-400 mb-1">Subscriber Name</label>
-                    <input type="text" id="modalName" required class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Subscriber Full Name</label>
+                    <input type="text" id="modalName" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[11px] font-medium text-slate-400 mb-1">Balance (₹)</label>
-                        <input type="number" step="0.01" id="modalBalance" value="100.00" required class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-200 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Balance (₹)</label>
+                        <input type="number" step="0.01" id="modalBalance" value="100.00" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-emerald-400 font-mono focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-medium text-slate-400 mb-1">Daily Quota</label>
-                        <input type="text" id="modalDailyData" value="1.5 GB / 1.5 GB" required class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-200 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                        <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Daily Data Quota</label>
+                        <input type="text" id="modalDailyData" value="1.5 GB / 1.5 GB" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 font-mono focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-medium text-slate-400 mb-1">Active Plan Name</label>
-                    <input type="text" id="modalPlan" value="UNLTD_28D_1.5GB" required class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs text-slate-200 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                    <label class="block text-[11px] font-bold text-slate-400 uppercase mb-1">Active Plan Package</label>
+                    <input type="text" id="modalPlan" value="UNLTD_28D_1.5GB" required class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 font-mono focus:outline-none focus:border-indigo-500">
                 </div>
 
-                <div class="flex gap-2 pt-2">
-                    <button type="button" onclick="closeSubscriberModal()" class="flex-1 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs">Cancel</button>
-                    <button type="submit" class="flex-1 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded text-xs shadow-md shadow-indigo-600/30">Save to DB</button>
+                <div class="flex gap-2 pt-3">
+                    <button type="button" onclick="closeSubscriberModal()" class="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 rounded-lg text-xs font-semibold border border-slate-800">Cancel</button>
+                    <button type="submit" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-lg text-xs shadow-lg shadow-indigo-600/30">Save to Postgres</button>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- Application Script Engine -->
     <script>
-        let auditHistory = [];
         let allSubscribers = [];
 
         function generateConvId() {
             const now = new Date();
             const dateStr = now.toISOString().slice(0,10).replace(/-/g,"");
             const timeStr = now.toTimeString().slice(0,8).replace(/:/g,"");
-            const rand = Math.random().toString(36).substring(2, 5).toUpperCase();
+            const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
             return `CONV-${dateStr}-${timeStr}-${rand}`;
         }
 
@@ -316,47 +372,34 @@
             });
         }
 
-        function addAuditRecord(convId, status, code) {
-            auditHistory.unshift({ convId, status, code, time: new Date().toLocaleTimeString() });
-            const list = document.getElementById('auditList');
-            list.innerHTML = auditHistory.map(item => {
-                const isSuccess = item.status === 'SUCCESS';
-                const badgeColor = isSuccess ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' : 'text-rose-400 bg-rose-500/10 border-rose-500/20';
-                return `
-                    <div class="flex items-center justify-between p-1.5 rounded bg-slate-900/90 border border-slate-800/80 text-[10px] font-mono">
-                        <span class="text-slate-300 truncate max-w-[100px]">${item.convId}</span>
-                        <div class="flex items-center space-x-1">
-                            <span class="text-slate-500 text-[9px]">${item.time}</span>
-                            <span class="px-1 rounded border ${badgeColor}">${item.code}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function clearAuditLog() {
-            auditHistory = [];
-            document.getElementById('auditList').innerHTML = '<div class="text-[10px] text-slate-600 text-center py-2">No logs recorded.</div>';
-        }
-
         function switchTab(tab) {
-            const xmlView = document.getElementById('xmlInspectorView');
-            const subView = document.getElementById('subscribersTableView');
-            const xmlBtn = document.getElementById('navXmlBtn');
-            const subBtn = document.getElementById('navSubBtn');
+            const views = {
+                gateway: document.getElementById('viewGateway'),
+                subscribers: document.getElementById('viewSubscribers'),
+                plans: document.getElementById('viewPlans'),
+                txns: document.getElementById('viewTxns')
+            };
 
-            if (tab === 'xml') {
-                xmlView.classList.remove('hidden');
-                subView.classList.add('hidden');
-                xmlBtn.className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
-                subBtn.className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition';
-            } else {
-                xmlView.classList.add('hidden');
-                subView.classList.remove('hidden');
-                subBtn.className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition';
-                xmlBtn.className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition';
-                fetchSubscribers();
-            }
+            const buttons = {
+                gateway: document.getElementById('navGatewayBtn'),
+                subscribers: document.getElementById('navSubBtn'),
+                plans: document.getElementById('navPlansBtn'),
+                txns: document.getElementById('navTxnsBtn')
+            };
+
+            Object.keys(views).forEach(key => {
+                if (key === tab) {
+                    views[key].classList.remove('hidden');
+                    buttons[key].className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition shadow-sm';
+                } else {
+                    views[key].classList.add('hidden');
+                    buttons[key].className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-900 transition';
+                }
+            });
+
+            if (tab === 'subscribers') fetchSubscribers();
+            if (tab === 'plans') fetchTariffPlans();
+            if (tab === 'txns') fetchTransactions();
         }
 
         async function checkHealthPing() {
@@ -366,13 +409,15 @@
                 const badge = document.getElementById('healthBadge');
                 const txt = document.getElementById('healthStatusText');
                 if (data.database === 'CONNECTED') {
-                    badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
-                    txt.textContent = 'DB: Connected';
+                    badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                    txt.textContent = 'DB: CONNECTED';
                 } else {
-                    badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20';
-                    txt.textContent = 'DB: Disconnected';
+                    badge.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20';
+                    txt.textContent = 'DB: FAULT';
                 }
-            } catch(e) { console.error(e); }
+            } catch(e) {
+                console.error(e);
+            }
         }
 
         async function fetchAnalyticsSummary() {
@@ -380,9 +425,11 @@
                 const res = await fetch('/api/services/analytics/summary');
                 const data = await res.json();
                 document.getElementById('kpiSubs').textContent = data.active_subscribers_count ?? allSubscribers.length;
-                document.getElementById('kpiRev').textContent = data.total_revenue_inr != null ? `₹${data.total_revenue_inr}` : '₹299';
-                document.getElementById('kpiTxns').textContent = data.total_recharge_transactions ?? '1';
-            } catch(e) { console.error(e); }
+                document.getElementById('kpiRev').textContent = data.total_revenue_inr != null ? `₹${data.total_revenue_inr.toFixed(2)}` : '₹0.00';
+                document.getElementById('kpiTxns').textContent = data.total_recharge_transactions ?? '0';
+            } catch(e) {
+                console.error(e);
+            }
         }
 
         async function fetchSubscribers() {
@@ -391,36 +438,87 @@
                 allSubscribers = await res.json();
                 const tbody = document.getElementById('subscriberRows');
                 
-                if(!Array.isArray(allSubscribers) || allSubscribers.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-500">No subscribers found in database.</td></tr>`;
+                if (!Array.isArray(allSubscribers) || allSubscribers.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">No subscribers found in database.</td></tr>`;
                     return;
                 }
 
                 tbody.innerHTML = allSubscribers.map(s => `
                     <tr class="hover:bg-slate-900/50 transition">
-                        <td class="p-2.5 font-bold text-indigo-300">${s.msisdn}</td>
-                        <td class="p-2.5">${s.subscriber_name}</td>
-                        <td class="p-2.5 text-emerald-400 font-bold">₹${s.balance}</td>
-                        <td class="p-2.5">${s.daily_data}</td>
-                        <td class="p-2.5 text-cyan-300">${s.active_plan}</td>
-                        <td class="p-2.5 text-right space-x-2">
-                            <button onclick="editSubscriber('${s.msisdn}')" class="px-2 py-1 text-[10px] bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 rounded">Edit</button>
-                            <button onclick="deleteSubscriber('${s.msisdn}')" class="px-2 py-1 text-[10px] bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded">Delete</button>
+                        <td class="p-3 font-bold text-indigo-300">${s.msisdn}</td>
+                        <td class="p-3 text-slate-200">${s.subscriber_name}</td>
+                        <td class="p-3 text-emerald-400 font-bold">₹${parseFloat(s.balance).toFixed(2)}</td>
+                        <td class="p-3">${s.daily_data}</td>
+                        <td class="p-3 text-cyan-300 font-semibold">${s.active_plan}</td>
+                        <td class="p-3 text-right space-x-2">
+                            <button onclick="editSubscriber('${s.msisdn}')" class="px-2.5 py-1 text-[11px] bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 rounded-md">Edit</button>
+                            <button onclick="deleteSubscriber('${s.msisdn}')" class="px-2.5 py-1 text-[11px] bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 rounded-md">Delete</button>
                         </td>
                     </tr>
                 `).join('');
                 document.getElementById('kpiSubs').textContent = allSubscribers.length;
-            } catch(e) { console.error(e); }
+            } catch(e) {
+                console.error(e);
+            }
         }
 
-        /* CRUD Modal Controls */
+        async function fetchTariffPlans() {
+            try {
+                const res = await fetch('/api/services/plans');
+                const plans = await res.json();
+                const grid = document.getElementById('plansGrid');
+                grid.innerHTML = plans.map(p => `
+                    <div class="glass-panel p-5 rounded-2xl border border-slate-800 hover:border-indigo-500/40 transition space-y-3">
+                        <div class="flex justify-between items-start">
+                            <span class="text-xs font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">${p.plan_id}</span>
+                            <span class="text-lg font-bold text-emerald-400">₹${p.price}</span>
+                        </div>
+                        <div class="space-y-1 text-xs text-slate-300">
+                            <div class="flex justify-between"><span>Validity:</span><span class="font-mono text-slate-100">${p.validity}</span></div>
+                            <div class="flex justify-between"><span>Data:</span><span class="font-mono text-cyan-400">${p.data}</span></div>
+                            <div class="flex justify-between"><span>Voice / 5G:</span><span class="font-mono text-slate-100">${p.voice}</span></div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        async function fetchTransactions() {
+            try {
+                const res = await fetch('/api/admin/transactions?limit=50');
+                const txns = await res.json();
+                const tbody = document.getElementById('transactionRows');
+
+                if (!Array.isArray(txns) || txns.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="p-4 text-center text-slate-400">No transaction records found.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = txns.map(t => `
+                    <tr class="hover:bg-slate-900/50 transition">
+                        <td class="p-3 font-bold text-indigo-300">${t.txn_ref || '--'}</td>
+                        <td class="p-3 text-slate-400 truncate max-w-[120px]">${t.conv_id}</td>
+                        <td class="p-3">${t.msisdn}</td>
+                        <td class="p-3 text-cyan-300">${t.plan_id}</td>
+                        <td class="p-3 text-emerald-400 font-bold">₹${parseFloat(t.amount).toFixed(2)}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] ${t.status === 'SUCCESS' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'}">${t.status}</span></td>
+                        <td class="p-3 text-slate-400 text-[11px]">${new Date(t.created_at || Date.now()).toLocaleTimeString()}</td>
+                    </tr>
+                `).join('');
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
         function openSubscriberModal(mode, data = {}) {
             document.getElementById('modalMode').value = mode;
             const modal = document.getElementById('subscriberModal');
             const title = document.getElementById('modalTitle');
             const msisdnInput = document.getElementById('modalMsisdn');
 
-            if(mode === 'EDIT') {
+            if (mode === 'EDIT') {
                 title.textContent = `Edit Subscriber (${data.msisdn})`;
                 msisdnInput.value = data.msisdn;
                 msisdnInput.disabled = true;
@@ -442,18 +540,17 @@
 
         function editSubscriber(msisdn) {
             const sub = allSubscribers.find(s => s.msisdn === msisdn);
-            if(sub) openSubscriberModal('EDIT', sub);
+            if (sub) openSubscriberModal('EDIT', sub);
         }
 
         async function deleteSubscriber(msisdn) {
-            if(!confirm(`Are you sure you want to delete subscriber ${msisdn}?`)) return;
+            if (!confirm(`Confirm deletion of subscriber ${msisdn}?`)) return;
             try {
                 const res = await fetch(`/api/admin/subscribers/${msisdn}`, { method: 'DELETE' });
-                if(res.ok) {
-                    addAuditRecord(`DEL-${msisdn}`, 'SUCCESS', '200');
-                    fetchSubscribers();
+                if (res.ok) {
+                    refreshAllData();
                 } else {
-                    alert('Failed to delete subscriber');
+                    alert('Failed to delete subscriber.');
                 }
             } catch(e) {
                 console.error(e);
@@ -481,10 +578,9 @@
                     body: JSON.stringify(payload)
                 });
 
-                if(res.ok) {
+                if (res.ok) {
                     closeSubscriberModal();
-                    fetchSubscribers();
-                    addAuditRecord(`${mode}-${msisdn}`, 'SUCCESS', '200');
+                    refreshAllData();
                 } else {
                     const err = await res.json();
                     alert(err.error || 'Operation failed');
@@ -494,11 +590,10 @@
             }
         });
 
-        /* Diagnostic Triggers */
         async function lookupSimProfile() {
+            switchTab('gateway');
             const mobile = document.getElementById('mobileNumber').value;
             const startTime = performance.now();
-            switchTab('xml');
             document.getElementById('xmlRequestViewer').textContent = `GET /api/services/sim/status/${mobile} HTTP/1.1`;
 
             try {
@@ -507,22 +602,21 @@
                 document.getElementById('latencyMetric').textContent = `${Math.round(performance.now() - startTime)} ms`;
                 document.getElementById('xmlResponseViewer').textContent = JSON.stringify(data, null, 2);
 
-                document.getElementById('cardStatusTitle').textContent = '5G SIM Profile Active';
-                document.getElementById('cardStatusTitle').className = 'text-xs font-semibold text-indigo-400 leading-none';
-                document.getElementById('cardTxnRef').textContent = data.imsi || 'IMSI-LOOKUP';
+                document.getElementById('cardStatusTitle').textContent = '5G Core SIM Profile Active';
+                document.getElementById('cardStatusTitle').className = 'text-xs font-bold text-indigo-400 leading-none';
+                document.getElementById('cardTxnRef').textContent = data.imsi || 'IMSI-FOUND';
                 document.getElementById('cardMsisdn').textContent = mobile;
                 document.getElementById('cardPlan').textContent = data.sim_status || 'ACTIVE';
-                document.getElementById('cardMessage').textContent = `Subscriber: ${data.subscriber_name || 'Valid'} | VoLTE: ${data.volte_status}`;
-                addAuditRecord(`HLR-${mobile}`, 'SUCCESS', '200');
+                document.getElementById('cardMessage').textContent = `VoLTE: ${data.volte_status} | Region: ${data.circle}`;
             } catch(e) {
                 document.getElementById('xmlResponseViewer').textContent = e.message;
             }
         }
 
         async function simulateDataUsage() {
+            switchTab('gateway');
             const mobile = document.getElementById('mobileNumber').value;
             const startTime = performance.now();
-            switchTab('xml');
             const reqBody = JSON.stringify({ msisdn: mobile, used_mb: 500 }, null, 2);
             document.getElementById('xmlRequestViewer').textContent = reqBody;
 
@@ -537,10 +631,9 @@
                 document.getElementById('xmlResponseViewer').textContent = JSON.stringify(data, null, 2);
 
                 document.getElementById('cardStatusTitle').textContent = '500MB Data Consumed';
-                document.getElementById('cardStatusTitle').className = 'text-xs font-semibold text-violet-400 leading-none';
+                document.getElementById('cardStatusTitle').className = 'text-xs font-bold text-violet-400 leading-none';
                 document.getElementById('cardPlan').textContent = 'PCRF-QUOTA';
                 document.getElementById('cardMessage').textContent = '500MB deducted and synced across 5G Core';
-                addAuditRecord(`DATA-${mobile}`, 'SUCCESS', '200');
                 refreshAllData();
             } catch(e) {
                 document.getElementById('xmlResponseViewer').textContent = e.message;
@@ -550,30 +643,22 @@
         function injectFault(type) {
             if (type === 'AUTH') {
                 const oldKey = document.getElementById('apiKey').value;
-                document.getElementById('apiKey').value = 'invalid-fake-key';
+                document.getElementById('apiKey').value = 'invalid-api-token';
                 document.getElementById('rechargeForm').requestSubmit();
                 setTimeout(() => document.getElementById('apiKey').value = oldKey, 1500);
             } else if (type === 'DATA') {
                 const oldMobile = document.getElementById('mobileNumber').value;
-                document.getElementById('mobileNumber').value = '12345';
+                document.getElementById('mobileNumber').value = '1111111111';
                 document.getElementById('rechargeForm').requestSubmit();
                 setTimeout(() => document.getElementById('mobileNumber').value = oldMobile, 1500);
             } else if (type === 'SCHEMA') {
                 const brokenXml = `<?xml version="1.0" encoding="UTF-8"?><soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"><soapenv:Body><BrokenPayload></BrokenPayload></soapenv:Body></soapenv:Envelope>`;
-                triggerCustomPayload(brokenXml, null, 'UNKNOWN', '0', 'SCHEMA_FAULT', '/api/telecom/recharge');
+                triggerSoapRequest(brokenXml, null, 'UNKNOWN', '0', 'SCHEMA_FAULT', '/api/telecom/recharge');
             }
         }
 
-        function refreshAllData() {
-            checkHealthPing();
-            fetchAnalyticsSummary();
-            fetchSubscribers();
-        }
-
-        window.addEventListener('DOMContentLoaded', refreshAllData);
-
         async function executeBalanceCheck() {
-            switchTab('xml');
+            switchTab('gateway');
             const convId = generateConvId();
             const mobile = document.getElementById('mobileNumber').value;
             const apiKey = document.getElementById('apiKey').value;
@@ -592,82 +677,17 @@
     </soapenv:Body>
 </soapenv:Envelope>`;
 
-            triggerCustomPayload(xmlPayload, convId, mobile, '142.50', 'BALANCE_CHECK', '/api/telecom/balance');
+            triggerSoapRequest(xmlPayload, convId, mobile, '142.50', 'BALANCE_CHECK', '/api/telecom/balance');
         }
 
-        function updateBadgeAndCard(code, xmlDoc, resText, convId, msisdn, amount, planName, isBalanceFlow) {
-            const badge = document.getElementById('statusBadge');
-            const cardIcon = document.getElementById('cardStatusIcon');
-            const cardTitle = document.getElementById('cardStatusTitle');
-            const cardConv = document.getElementById('cardConvId');
-            const cardTxn = document.getElementById('cardTxnRef');
-            const cardPhone = document.getElementById('cardMsisdn');
-            const cardPlanEl = document.getElementById('cardPlan');
-            const cardAmt = document.getElementById('cardAmount');
-            const cardMsg = document.getElementById('cardMessage');
-
-            cardConv.textContent = `conv-id: ${convId}`;
-            cardPhone.textContent = msisdn || '--';
-            cardPlanEl.textContent = planName || '--';
-            cardAmt.textContent = amount ? `₹${amount}` : '--';
-
-            if (code === 'SUCCESS' || code === 200) {
-                badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
-                badge.textContent = '200 OK';
-
-                cardIcon.className = 'w-6 h-6 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-xs';
-                cardIcon.textContent = '✓';
-
-                if (isBalanceFlow) {
-                    cardTitle.textContent = 'Subscriber Balance Active';
-                    cardTitle.className = 'text-xs font-semibold text-emerald-400 leading-none';
-                    cardTxn.textContent = 'BAL-QUERY';
-                    const talktime = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "TalktimeBalance")[0]?.textContent : '142.50';
-                    const msg = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "Message")[0]?.textContent : 'Plan active.';
-                    cardAmt.textContent = `₹${talktime}`;
-                    cardMsg.textContent = msg;
-                } else {
-                    cardTitle.textContent = 'Recharge Activated';
-                    cardTitle.className = 'text-xs font-semibold text-emerald-400 leading-none';
-                    const ref = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "TransactionRef")[0]?.textContent : 'TXN-' + Date.now();
-                    const msg = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "Message")[0]?.textContent : 'Pack activated successfully.';
-                    cardTxn.textContent = ref || 'TXN-SUCCESS';
-                    cardMsg.textContent = msg;
-                }
-
-                addAuditRecord(convId, 'SUCCESS', '200');
-                fetchAnalyticsSummary();
-            } else {
-                let badgeClass = 'bg-rose-500/20 text-rose-400 border-rose-500/30';
-                let errTitle = `Failed (${code})`;
-
-                if (code === '100') { badgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/30'; errTitle = '100 : Auth Error'; }
-                else if (code === '300') { badgeClass = 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'; errTitle = '300 : Data Error'; }
-                else if (code === '400') { badgeClass = 'bg-purple-500/20 text-purple-400 border-purple-500/30'; errTitle = '400 : Schema Error'; }
-
-                badge.className = `text-[10px] font-mono px-2 py-0.5 rounded-full border ${badgeClass}`;
-                badge.textContent = `ERR ${code}`;
-
-                cardIcon.className = `w-6 h-6 rounded border flex items-center justify-center font-bold text-xs ${badgeClass}`;
-                cardIcon.textContent = '✕';
-                cardTitle.textContent = errTitle;
-                cardTitle.className = 'text-xs font-semibold text-rose-400 leading-none';
-
-                const errMsg = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "ErrorMessage")[0]?.textContent : (resText || 'Error');
-                cardTxn.textContent = 'FAILED';
-                cardMsg.textContent = errMsg;
-                addAuditRecord(convId, 'FAILED', code);
-            }
-        }
-
-        async function triggerCustomPayload(xmlPayload, customConvId, mobile, amount, planName, targetUrl) {
+        async function triggerSoapRequest(xmlPayload, customConvId, mobile, amount, planName, targetUrl) {
             const endpoint = targetUrl || '/api/telecom/recharge';
             const isBalanceFlow = endpoint.includes('/balance');
             const convId = customConvId || generateConvId();
             const apiKey = document.getElementById('apiKey').value;
 
             document.getElementById('xmlRequestViewer').textContent = xmlPayload;
-            document.getElementById('xmlResponseViewer').textContent = '<!-- Awaiting Response... -->';
+            document.getElementById('xmlResponseViewer').textContent = '<!-- Awaiting Core Response... -->';
 
             const startTime = performance.now();
 
@@ -692,23 +712,83 @@
                 const xmlDoc = parser.parseFromString(resText, "application/xml");
 
                 if (resText.includes('<tel:Status>SUCCESS</tel:Status>')) {
-                    updateBadgeAndCard('SUCCESS', xmlDoc, resText, convId, mobile, amount, planName, isBalanceFlow);
+                    updateMonitorCard('SUCCESS', xmlDoc, resText, convId, mobile, amount, planName, isBalanceFlow);
                 } else {
                     const match = resText.match(/<tel:ErrorCode>(\d+)<\/tel:ErrorCode>/);
                     const code = match ? match[1] : response.status;
-                    updateBadgeAndCard(code, xmlDoc, resText, convId, mobile, amount, planName, isBalanceFlow);
+                    updateMonitorCard(code, xmlDoc, resText, convId, mobile, amount, planName, isBalanceFlow);
                 }
             } catch (err) {
                 const latency = Math.round(performance.now() - startTime);
                 document.getElementById('latencyMetric').textContent = `${latency} ms`;
                 document.getElementById('xmlResponseViewer').textContent = `<Error>${err.message}</Error>`;
-                updateBadgeAndCard('200', null, err.message, convId, mobile, amount, planName, isBalanceFlow);
+                updateMonitorCard('200', null, err.message, convId, mobile, amount, planName, isBalanceFlow);
+            }
+        }
+
+        function updateMonitorCard(code, xmlDoc, resText, convId, msisdn, amount, planName, isBalanceFlow) {
+            const badge = document.getElementById('statusBadge');
+            const cardIcon = document.getElementById('cardStatusIcon');
+            const cardTitle = document.getElementById('cardStatusTitle');
+            const cardConv = document.getElementById('cardConvId');
+            const cardTxn = document.getElementById('cardTxnRef');
+            const cardPhone = document.getElementById('cardMsisdn');
+            const cardPlanEl = document.getElementById('cardPlan');
+            const cardAmt = document.getElementById('cardAmount');
+            const cardMsg = document.getElementById('cardMessage');
+
+            cardConv.textContent = `conv-id: ${convId}`;
+            cardPhone.textContent = msisdn || '--';
+            cardPlanEl.textContent = planName || '--';
+            cardAmt.textContent = amount ? `₹${parseFloat(amount).toFixed(2)}` : '--';
+
+            if (code === 'SUCCESS' || code === 200) {
+                badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                badge.textContent = '200 OK';
+
+                cardIcon.className = 'w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center font-bold text-xs';
+                cardIcon.textContent = '✓';
+
+                if (isBalanceFlow) {
+                    cardTitle.textContent = 'Balance Query Complete';
+                    cardTitle.className = 'text-xs font-bold text-emerald-400 leading-none';
+                    cardTxn.textContent = 'BAL-FETCHED';
+                    const talktime = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "TalktimeBalance")[0]?.textContent : '142.50';
+                    cardAmt.textContent = `₹${talktime}`;
+                    cardMsg.textContent = 'Account profile active and synchronized.';
+                } else {
+                    cardTitle.textContent = 'Recharge Successful';
+                    cardTitle.className = 'text-xs font-bold text-emerald-400 leading-none';
+                    const ref = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "TransactionRef")[0]?.textContent : 'TXN-' + Date.now();
+                    cardTxn.textContent = ref;
+                    cardMsg.textContent = 'Pack activated successfully on network.';
+                }
+                refreshAllData();
+            } else {
+                let badgeClass = 'bg-rose-500/20 text-rose-400 border-rose-500/30';
+                let errTitle = `Failed (${code})`;
+
+                if (code === '100') { badgeClass = 'bg-amber-500/20 text-amber-400 border-amber-500/30'; errTitle = '100 : Auth Error'; }
+                else if (code === '300') { badgeClass = 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'; errTitle = '300 : Data Error'; }
+                else if (code === '400') { badgeClass = 'bg-purple-500/20 text-purple-400 border-purple-500/30'; errTitle = '400 : Schema Error'; }
+
+                badge.className = `text-[10px] font-mono px-2 py-0.5 rounded-full border ${badgeClass}`;
+                badge.textContent = `ERR ${code}`;
+
+                cardIcon.className = `w-7 h-7 rounded-lg border flex items-center justify-center font-bold text-xs ${badgeClass}`;
+                cardIcon.textContent = '✕';
+                cardTitle.textContent = errTitle;
+                cardTitle.className = 'text-xs font-bold text-rose-400 leading-none';
+
+                const errMsg = xmlDoc ? xmlDoc.getElementsByTagNameNS("*", "ErrorMessage")[0]?.textContent : (resText || 'Service Fault');
+                cardTxn.textContent = 'TXN-FAILED';
+                cardMsg.textContent = errMsg;
             }
         }
 
         document.getElementById('rechargeForm').addEventListener('submit', (e) => {
             e.preventDefault();
-            switchTab('xml');
+            switchTab('gateway');
             const convId = generateConvId();
             const mobile = document.getElementById('mobileNumber').value;
             const amount = document.getElementById('planSelector').value;
@@ -731,8 +811,16 @@
     </soapenv:Body>
 </soapenv:Envelope>`;
 
-            triggerCustomPayload(xmlPayload, convId, mobile, amount, planName, '/api/telecom/recharge');
+            triggerSoapRequest(xmlPayload, convId, mobile, amount, planName, '/api/telecom/recharge');
         });
+
+        function refreshAllData() {
+            checkHealthPing();
+            fetchAnalyticsSummary();
+            fetchSubscribers();
+        }
+
+        window.addEventListener('DOMContentLoaded', refreshAllData);
     </script>
 </body>
 </html>
